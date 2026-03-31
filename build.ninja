@@ -1,0 +1,143 @@
+ninja_required_version = 1.5
+
+root = .
+builddir = build
+
+cc = gcc
+ar = gcc-ar
+
+cflags_opt = $
+  -O3 -march=native -pipe -fno-math-errno $
+  -flto=auto -fuse-linker-plugin -fno-fat-lto-objects $
+  -Wall -Wextra -fdiagnostics-color=always
+
+cflags_debug = $
+  -Og -g -pipe -fno-omit-frame-pointer $
+  -fsanitize=address -fsanitize=leak -fsanitize=undefined $
+  -Wall -Wextra -fdiagnostics-color=always
+
+cflags = $cflags_debug
+ldflags = -L$builddir
+
+rule cc
+  command = $cc -c -o $out -MD -MT $out -MF $out.d $cflags $in $includes
+  description = CC $out
+  depfile = $out.d
+  deps = gcc
+
+rule ar
+  command = rm -f $out && $ar rcs $out $in
+  description = AR $out
+
+rule link
+  command = $cc -o $out $cflags $ldflags $in $libs
+  description = LINK $out
+
+build $builddir/obj/tmp.o: cc $root/src/tmp.c
+build $builddir/obj/npy.o: cc $root/src/npy.c
+build $builddir/obj/matrix.o: cc $root/src/matrix.c
+build $builddir/obj/vector.o: cc $root/src/vector.c
+build $builddir/obj/rotate.o: cc $root/src/rotate.c
+build $builddir/obj/jacobi.o: cc $root/src/jacobi.c
+build $builddir/obj/bunch.o: cc $root/src/bunch.c
+build $builddir/obj/solve.o: cc $root/src/solve.c
+build $builddir/obj/cond.o: cc $root/src/cond.c
+build $builddir/obj/diagonal.o: cc $root/src/diagonal.c
+build $builddir/obj/hydu.o: cc $root/src/hydu.c
+build $builddir/obj/hydu_tan.o: cc $root/src/hydu_tan.c
+build $builddir/obj/hydu_vec.o: cc $root/src/hydu_vec.c
+build $builddir/obj/rosenbrock.o: cc $root/src/rosenbrock.c
+build $builddir/obj/trust.o: cc $root/src/trust.c
+build $builddir/obj/model_tan.o: cc $root/src/model_tan.c
+build $builddir/obj/cost_rosenbrock.o: cc $root/src/cost_rosenbrock.c
+build $builddir/obj/chebyshev.o: cc $root/src/chebyshev.c
+build $builddir/obj/remez.o: cc $root/src/remez.c
+build $builddir/obj/logging.o: cc $root/src/logging.c
+
+build $builddir/libremez.a: ar $
+  $builddir/obj/tmp.o $
+  $builddir/obj/npy.o $
+  $builddir/obj/matrix.o $
+  $builddir/obj/vector.o $
+  $builddir/obj/rotate.o $
+  $builddir/obj/jacobi.o $
+  $builddir/obj/bunch.o $
+  $builddir/obj/solve.o $
+  $builddir/obj/cond.o $
+  $builddir/obj/diagonal.o $
+  $builddir/obj/hydu.o $
+  $builddir/obj/hydu_tan.o $
+  $builddir/obj/hydu_vec.o $
+  $builddir/obj/rosenbrock.o $
+  $builddir/obj/trust.o $
+  $builddir/obj/model_tan.o $
+  $builddir/obj/cost_rosenbrock.o $
+  $builddir/obj/chebyshev.o $
+  $builddir/obj/remez.o $
+  $builddir/obj/logging.o $
+
+build $builddir/tobj/tmatrix.o: cc $root/test/tmatrix.c
+  includes = -I src/
+build $builddir/tobj/trotate.o: cc $root/test/trotate.c
+  includes = -I src/
+build $builddir/tobj/tjacobi.o: cc $root/test/tjacobi.c
+  includes = -I src/
+build $builddir/tobj/tbunch.o: cc $root/test/tbunch.c
+  includes = -I src/
+build $builddir/tobj/tsolve.o: cc $root/test/tsolve.c
+  includes = -I src/
+build $builddir/tobj/tcond.o: cc $root/test/tcond.c
+  includes = -I src/
+build $builddir/tobj/tdiagonal.o: cc $root/test/tdiagonal.c
+  includes = -I src/
+build $builddir/tobj/thydu.o: cc $root/test/thydu.c
+  includes = -I src/
+build $builddir/tobj/thydu_tan.o: cc $root/test/thydu_tan.c
+  includes = -I src/
+build $builddir/tobj/tmodel_tan.o: cc $root/test/tmodel_tan.c
+  includes = -I src/
+build $builddir/tobj/ttrust.o: cc $root/test/ttrust.c
+  includes = -I src/
+build $builddir/tobj/tremez.o: cc $root/test/tremez.c
+  includes = -I src/
+
+build $builddir/tmatrix: link $builddir/tobj/tmatrix.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/trotate: link $builddir/tobj/trotate.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tjacobi: link $builddir/tobj/tjacobi.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tbunch: link $builddir/tobj/tbunch.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tsolve: link $builddir/tobj/tsolve.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tcond: link $builddir/tobj/tcond.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tdiagonal: link $builddir/tobj/tdiagonal.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/thydu: link $builddir/tobj/thydu.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/thydu_tan: link $builddir/tobj/thydu_tan.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tmodel_tan: link $builddir/tobj/tmodel_tan.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/ttrust: link $builddir/tobj/ttrust.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+build $builddir/tremez: link $builddir/tobj/tremez.o | $builddir/libremez.a
+  libs = -lremez -lmpfr -lgmp
+
+build test: phony $
+  $builddir/tmatrix $
+  $builddir/trotate $
+  $builddir/tjacobi $
+  $builddir/tbunch $
+  $builddir/tsolve $
+  $builddir/tcond $
+  $builddir/tdiagonal $
+  $builddir/thydu $
+  $builddir/thydu_tan $
+  $builddir/tmodel_tan $
+  $builddir/ttrust $
+  $builddir/tremez $
+
+default test
